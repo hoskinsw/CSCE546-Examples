@@ -36,8 +36,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 
-// 1. The ViewModel: Separates data and business logic from the UI.
-// It automatically survives screen rotations!
+// ViewModel: Separates data and business logic from the UI.
+// This splits the data saving logic from the UI, making it maintain screen rotations
 class ShoppingViewModel : ViewModel() {
     // mutableStateListOf tells Compose to redraw the list when items are added or removed
     // Made list long enough to have it go off of the screen to show the scrolling
@@ -59,6 +59,7 @@ class ShoppingViewModel : ViewModel() {
         "Bread"
     )
 
+    // Generic add and remove functions, I don't think I need to explain these
     fun addItem(item: String) {
         if (item.isNotBlank()) {
             shoppingList.add(item)
@@ -71,6 +72,8 @@ class ShoppingViewModel : ViewModel() {
 }
 
 class MainActivity : ComponentActivity() {
+    // Create the viewModel in the activity, not the composable
+    // This links the viewModel to the activity, which isn't destroyed on rotations
     private val viewModel by viewModels<ShoppingViewModel>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -85,6 +88,8 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+// Nothing super special here, the composable takes in the viewModel as an argument
+// This allows it to call functions from the viewModel and access data inside of it
 @Composable
 fun ShoppingListScreen(viewModel: ShoppingViewModel) {
     var inputText by remember { mutableStateOf("") }
@@ -103,15 +108,21 @@ fun ShoppingListScreen(viewModel: ShoppingViewModel) {
                 label = { Text("Add an item") }
             )
             Spacer(modifier = Modifier.width(8.dp))
-            Button(onClick = {
-                viewModel.addItem(inputText)
-                inputText = ""
-            }) {
+
+            // Notice the button here, it calls the add item function, passing in the remembered text from the top of the composable
+            Button(
+                onClick = {
+                    viewModel.addItem(inputText)
+                    inputText = ""
+                }
+            ) {
                 Text("Add")
             }
         }
 
         Spacer(modifier = Modifier.height(16.dp))
+
+        // This column updates when something in the list changes
 
         LazyColumn(modifier = Modifier.fillMaxSize()) {
             items(viewModel.shoppingList) { item ->
