@@ -1,0 +1,3 @@
+*.kt eol=lf
+*.kts eol=lf
+*.toml eol=lf
